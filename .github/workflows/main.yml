@@ -1,0 +1,28 @@
+name: CI (Windows - GitHub hosted)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  run-ci-windows:
+    # GitHub-hosted Windows runner (note: windows-latest currently maps to a Windows Server image)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure Node & Python are available (optional)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+        # You can also setup Python with actions/setup-python if you need specific versions.
+
+      - name: Run CI script (PowerShell)
+        shell: pwsh
+        run: .\.github\scripts\ci-check.ps1
+        env:
+          CI: true
