@@ -1,4 +1,4 @@
-name: dt
+name: GI (Windows - GitHub hosted)
 
 on:
   push:
@@ -63,7 +63,8 @@ $Write-Host "-------------------------------"$
       - name: Use Lite ID
         shell: pwsh
         run: |
-          Write-Host "Lite ID from previous step: ${{ steps.capture-lite-id.outputs.lite_id }}"
+          $liteId = "${{ steps.capture-lite-id.outputs.lite_id }}"
+          Write-Host "Lite ID from previous step: $liteId"
 
       - name: Time Counter
         run: python -c "import time; time.sleep(9999)"
