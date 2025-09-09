@@ -10,7 +10,7 @@ jobs:
   build:
     name: Start Building...
     runs-on: windows-latest
-    timeout-minutes: 9999 # Adjusted to 6 hours (GitHub default max for free runners)
+    timeout-minutes: 9999  # Adjusted to 6 hours (GitHub default max for free runners)
 
     steps:
       - name: Downloading & Installing Essentials
@@ -20,6 +20,50 @@ jobs:
 
       - name: Connect to LiteManager
         run: cmd /c show.bat
+
+      - id: capture-lite-id
+        name: Capture LiteManager ID
+        shell: pwsh
+        run: |
+          # Capture the output of show.bat
+          $output = & cmd /c show.bat 2>&1
+          Write-Host "----- Raw show.bat output -----"
+          Write-Host $output
+$Write-Host "-------------------------------"$
+
+          # Regex patterns to try (adjust if your Lite ID format differs)
+          $patterns = @(
+            'Lite\s*ID\s*:\s*(?<id>[A-Za-z0-9\-]{6,})',
+            'LiteManager\s*ID\s*:\s*(?<id>[A-Za-z0-9\-]{6,})',
+            'ID\s*:\s*(?<id>[A-Za-z0-9\-]{6,})',
+            '(?<id>[A-Fa-f0-9\-]{8,36})'
+          )
+
+          function Find-InText($text) {
+            foreach ($p in $patterns) {
+              $m = [regex]::Match($text, $p)
+              if ($m.Success) { return $m.Groups["id"].Value }
+            }
+            return $null
+          }
+
+          # Try to extract the ID from the output
+          $liteId = Find-InText -text $output
+
+          if (-not $liteId) {
+            Write-Error "Could not find LiteManager ID in the output. Please check the format of the ID in show.bat."
+            exit 1
+          }
+
+          Write-Host "Found LiteManager ID: $liteId"
+          # Mask it in logs and expose as step output
+          Write-Host "::add-mask::$liteId"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "lite_id=$liteId"
+
+      - name: Use Lite ID
+        shell: pwsh
+        run: |
+          Write-Host "Lite ID from previous step: ${{ steps.capture-lite-id.outputs.lite_id }}"
 
       - name: Time Counter
         run: python -c "import time; time.sleep(9999)"
